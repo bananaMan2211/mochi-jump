@@ -2376,7 +2376,8 @@ async function maintCheck() {
     if (!r.ok) { if (r.status === 404 || r.status === 403) maint = null; }
     else {
       const f = (await r.json()).fields || {};
-      maint = f.maint?.booleanValue === true ? { msg: String(f.msg?.stringValue ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 30) } : null;
+      const v = f.maint?.booleanValue ?? f.maint?.stringValue ?? f.maint?.integerValue;
+      maint = v === true || /^(true|on|yes|1|はい)$/i.test(String(v ?? '').trim()) ? { msg: String(f.msg?.stringValue ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 30) } : null;
     }
     if (was && !maint) toast('メンテナンスが終わりました！遊べます');
   } catch (e) {}
