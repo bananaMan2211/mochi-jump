@@ -57,6 +57,17 @@ h2{font-size:20px;margin:0 0 10px}
 .lb-tabs button{flex:1 1 auto;min-width:56px;min-height:44px;padding:0 4px;white-space:nowrap;border-radius:999px;border:3px solid var(--edge);background:var(--bg);color:var(--ink);font:800 13px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;cursor:pointer}
 .lb-tabs button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#16122b)}
 .lb-tabs button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fb-form{display:grid;gap:10px}
+.fb-kind{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+@media (min-width:560px){.fb-kind{grid-template-columns:repeat(4,1fr)}}
+.fb-kind button{min-height:44px;padding:0 8px;white-space:nowrap;border-radius:999px;border:3px solid var(--edge);background:var(--bg);color:var(--ink);font:800 13px/1.2 "M PLUS Rounded 1c",system-ui,sans-serif;cursor:pointer}
+.fb-kind button[aria-pressed=true]{background:var(--acc);color:light-dark(#fff,#16122b)}
+.fb-kind button:focus-visible,#fb-text:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.fb-form label{font-weight:800;font-size:14px}
+#fb-text{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;border:3px solid var(--edge);border-radius:14px;background:var(--bg);color:var(--ink);padding:10px 12px;font:500 16px/1.5 "M PLUS Rounded 1c",system-ui,sans-serif}
+.fb-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#fb-send{min-width:120px}
+#fb-st:empty{display:none}
 #menu,#pad{display:none}
 html.play,body.play{overflow:hidden;overscroll-behavior:none;touch-action:none;height:100%}
 body.play{position:fixed;inset:0;width:100%}
@@ -199,8 +210,8 @@ body.play #pad .daily-pad{font-size:14px;color:var(--ink);background:color-mix(i
     </div>
 
     <div id="pad" aria-hidden="true">
-      <b>タップでジャンプ</b>
-      <span>画面のどこをタップしてもOK。空中でもう一回で 2 段ジャンプ。</span>
+      <b id="padB">タップでジャンプ</b>
+      <span id="padS">画面のどこをタップしてもOK。空中でもう一回で 2 段ジャンプ。</span>
       <span class="daily-pad" id="dailyPad"></span>
       <span class="row"><button id="bgm2" type="button" aria-pressed="true">BGM オン</button><button id="snd2" type="button" aria-pressed="true">効果音 オン</button><button id="share2" type="button">シェア</button><button id="clip2" type="button" hidden>動画</button></span>
       <small id="padver"></small>
@@ -274,6 +285,19 @@ body.play #pad .daily-pad{font-size:14px;color:var(--ink);background:color-mix(i
   <div class="sec-top"><h2 id="zk-h">図鑑</h2><span class="pill" id="zk-n"></span></div>
   <p class="note-i">一度でも出会った障害物、敵、ボス、アイテムがのる。まだ出会っていないものはかげだけ。</p>
   <div class="zk" id="zukan" role="group" aria-labelledby="zk-h"></div>
+
+  <section class="box" aria-labelledby="fb-h" id="fb">
+    <h2 id="fb-h">お問い合わせ・不具合のほうこく</h2>
+    <p class="sub-note">うまく動かないところや、なおしてほしいところ、こんなのがほしいというアイデアを送れます。全部読んで、アップデートでなおします。返事はできないので、名前や連絡先、本名は書かないでね。</p>
+    <form id="fb-form" class="fb-form">
+      <div id="fb-kind" class="fb-kind" role="group" aria-label="なにについて？"><button type="button" data-k="bug" aria-pressed="true">不具合</button><button type="button" data-k="fix" aria-pressed="false">なおしてほしい</button><button type="button" data-k="idea" aria-pressed="false">アイデア</button><button type="button" data-k="other" aria-pressed="false">その他</button></div>
+      <label for="fb-text" id="fb-lbl">どんなことが起きた？（どのステージ、どのキャラ、なにをしたときかも書いてくれると助かります）</label>
+      <textarea id="fb-text" maxlength="500" rows="5" placeholder="例：ステージ 3 のボスで、ジャンプしても当たってしまう"></textarea>
+      <span class="fb-row"><small id="fb-n">0 / 500</small><button type="submit" id="fb-send">送る</button></span>
+      <p id="fb-st" class="sub-note" role="status" aria-live="polite"></p>
+      <p class="sub-note">送ると、ゲームのバージョン、スマホやパソコンの種類、画面の大きさ、出ていたエラーもいっしょに送られます。</p>
+    </form>
+  </section>
 
   <section class="how">
     <div><h3>タップでジャンプ</h3><p>画面かボタンをタップ。パソコンならスペースキーか ↑ キー。空中でもう一回押すと 2 段ジャンプ。</p></div>
@@ -2730,7 +2754,8 @@ function renderOpts() {
     el.querySelectorAll('button').forEach((b, i) => b.addEventListener('click', () => { choose(i); renderOpts(); toTitle(); }));
   };
   mk(diffsEl, DIFFS, di, 'df', i => { di = i; save('mochiDiff', DIFFS[i].id); });
-  mk(modesEl, MODES, mi, 'md', i => { mi = i; save('mochiMode', MODES[i].id); });
+  mk(modesEl, MODES, mi, 'md', i => { mi = i; save('mochiMode', MODES[i].id); padHint(); });
+  padHint();
 }
 document.getElementById('tutBtn').addEventListener('click', () => { wantTut = true; mi = 0; save('mochiMode', 'normal'); renderOpts(); toTitle(); toast('次のゲームは練習から始まります'); });
 
@@ -2938,6 +2963,57 @@ async function maintCheck() {
 }
 setInterval(() => { if (st !== 'play' || maint) maintCheck(); }, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) maintCheck(); });
+
+// ---- お問い合わせ・不具合のほうこく（Firestore の feedback に送る。だれも読めない。持ち主は Firebase の画面で見る） ----
+const fbErrs = [];
+addEventListener('error', e => { fbErrs.push(String(e.message || 'error').slice(0, 120) + (e.lineno ? ' @' + e.lineno : '')); fbErrs.splice(0, fbErrs.length - 3); });
+addEventListener('unhandledrejection', e => { fbErrs.push('promise: ' + String(e.reason && e.reason.message || e.reason).slice(0, 120)); fbErrs.splice(0, fbErrs.length - 3); });
+const fbForm = document.getElementById('fb-form'), fbText = document.getElementById('fb-text'), fbSt = document.getElementById('fb-st'), fbSend = document.getElementById('fb-send'), fbKindEl = document.getElementById('fb-kind');
+const FB_KINDS = { bug: 'どんなことが起きた？（どのステージ、どのキャラ、なにをしたときかも書いてくれると助かります）', fix: 'どこを、どうなおしてほしい？', idea: 'どんなのがあったら楽しい？', other: '内容を書いてね' };
+let fbKind = 'bug', fbLast = 0;
+fbKindEl.addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  fbKind = b.dataset.k;
+  fbKindEl.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  document.getElementById('fb-lbl').textContent = FB_KINDS[fbKind];
+});
+const fbCount = () => { document.getElementById('fb-n').textContent = `${fbText.value.length} / 500`; };
+fbText.addEventListener('input', () => { fbCount(); if (fbSt.textContent && !fbSend.disabled) fbSt.textContent = ''; });
+const fbId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), x => x.toString(16).padStart(2, '0')).join('');
+fbForm.addEventListener('submit', async e => {
+  e.preventDefault();
+  const text = fbText.value.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, 500);
+  if (!text) { fbSt.textContent = '内容を書いてから送ってね。'; fbText.focus(); return; }
+  if (maint) { fbSt.textContent = 'いまはメンテナンス中なので送れません。終わってからもう一度送ってね。'; return; }
+  if (Date.now() - fbLast < 60000) { fbSt.textContent = '続けて送るときは、1 分くらい待ってからにしてね。'; return; }
+  fbSend.disabled = true; fbSt.textContent = '送っています';
+  try {
+    const base = `projects/${FB.projectId}/databases/(default)/documents`;
+    await lbCommit(uid => [
+      // 1 分に 1 回まで（ルールでもたしかめる）
+      { update: { name: `${base}/fbGate/${uid}`, fields: {} }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] },
+      { update: { name: `${base}/feedback/${fbId()}`, fields: {
+          kind: fv(fbKind), text: fv(text), ver: fv(VERSION), uid: fv(uid),
+          ua: fv(navigator.userAgent.slice(0, 200)), scr: fv(`${innerWidth}x${innerHeight}@${devicePixelRatio || 1}`.slice(0, 20)),
+          err: fv(fbErrs.join(' | ').slice(0, 300)) } },
+        currentDocument: { exists: false }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }] }
+    ]);
+    fbLast = Date.now(); fbText.value = ''; fbCount();
+    fbSt.textContent = '送りました！ありがとう。アップデートでなおすね。';
+    track('feedback-' + fbKind, 'お問い合わせを送った回数');
+  } catch (err) {
+    fbSt.textContent = String(err && err.message).includes('403') ? '送れませんでした。1 分くらい待ってから、もう一度ためしてね。' : '送れませんでした。電波のいいところで、もう一度ためしてね。書いた内容は消えていません。';
+  }
+  fbSend.disabled = false;
+});
+// スマホの下の案内（ふたりのときは左右を出す）
+function padHint() {
+  const b = document.getElementById('padB'), sp = document.getElementById('padS');
+  if (!b || !sp) return;
+  b.textContent = duo() ? '左が 1P、右が 2P' : 'タップでジャンプ';
+  sp.textContent = duo() ? '画面の左半分をタップすると 1P、右半分をタップすると 2P がジャンプ。' : '画面のどこをタップしてもOK。空中でもう一回で 2 段ジャンプ。';
+}
+
 // ---- 入力 ----
 const playEl = document.getElementById('play'), pad = document.getElementById('pad'), snd2 = document.getElementById('snd2');
 const isPlay = () => document.body.classList.contains('play');
@@ -2971,8 +3047,11 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && st 
 if (matchMedia('(pointer: coarse)').matches && Math.min(innerWidth, innerHeight) <= 600) enterPlay(false);
 // ---- アップデート情報 ----
 // 更新したら VERSION を上げて、NEWS の先頭に書き足す。前と違う版を開いた人に一度だけ表示される。
-const VERSION = '1.7';
+const VERSION = '1.7.1';
 const NEWS = [
+  { v: '1.7.1', d: '2026年12月17日', short: 'こまかい調整', items: [
+    'お問い合わせフォームを追加。メニューのいちばん下から、不具合やなおしてほしいところ、アイデアを送れます。',
+    'ふたりであそぶとき、スマホの画面に「左が 1P、右が 2P」と出るようにしました。'] },
   { v: '1.7', d: '2026年12月17日', short: '新ステージ「うみのそこ」、ふたりであそぶ、ふくびきなど', items: [
     '新ステージ 7「うみのそこ」を追加。水の中ではタップで泳ぐ。ボスはタコ大王。',
     'さいごのボスをたおすと、ひみつのボスが出てくるかも。たおすと特別なきせかえがもらえます。',
